@@ -114,60 +114,6 @@ Rookie (0 XP) ➡️ Investigator (101 XP) ➡️ Detective (501 XP) ➡️ Sr. 
 ### Lazy Cron Scheduling
 Because serverless container runtimes do not support active background processes, Mystery Agency implements **lazy cron execution**. Every API read request initiates a phase-evaluation step (`resolvePhase`). If the current time exceeds the stored `ends_at` timestamp, the backend transparently triggers phase transitions, awards canon, writes changes to Redis, and advances the active chapter before returning the refreshed response.
 
-
-## 📂 Project Structure
-
-mystery-agency/
-├── .github/                        # GitHub configuration files
-├── .vscode/                        # Recommended editor settings
-├── public/                         # Static assets
-│   └── snoo.png                    # App profile/splash icon
-├── src/
-│   ├── client/                     # Phaser Frontend
-│   │   ├── components/
-│   │   │   └── UIComponents.ts     # Canvas UI widgets (buttons, cards, badges, toast, scroll lists)
-│   │   ├── scenes/                 # Game Screens
-│   │   │   ├── Boot.ts             # System bootloader
-│   │   │   ├── Preloader.ts        # Resource assets preloader
-│   │   │   ├── MainMenu.ts         # Navigation Hub & Live Status banner
-│   │   │   ├── EvidenceScene.ts    # Clue review board
-│   │   │   ├── TheoryScene.ts      # Theory composition board
-│   │   │   ├── TheoryListScene.ts  # Voting list & details
-│   │   │   ├── CanonResultScene.ts # Winning theory showcase
-│   │   │   ├── LeaderboardScene.ts # Global rankings (XP, Canon, Votes)
-│   │   │   ├── ProfileScene.ts     # Player stats & badge display
-│   │   │   ├── SettingsScene.ts    # Preferences & options
-│   │   │   └── AdminScene.ts       # Moderator control room
-│   │   ├── api.ts                  # Typed client-side API handler
-│   │   ├── phase.ts                # Phase formatting & toast utilities
-│   │   ├── game.ts                 # Fullscreen Phaser canvas setup
-│   │   ├── game.html               # Fullscreen game document
-│   │   ├── splash.ts               # Inline feed widget controller
-│   │   └── splash.html             # Reddit feed inline widget view
-│   ├── server/                     # Hono Backend
-│   │   ├── routes/                 # Endpoint controller layers
-│   │   │   ├── api.ts              # Core profile, logins, leaderboards, and admin overrides
-│   │   │   ├── theories.ts         # Submissions, voting, and manual canon markers
-│   │   │   ├── menu.ts             # Reddit subreddit moderator context menus
-│   │   │   └── triggers.ts         # Devvit platform installation hooks
-│   │   ├── services/               # Core business logic handlers
-│   │   │   ├── auth.ts             # Devvit session validation & mod checking
-│   │   │   ├── phase.ts            # Phase advancement & lazy cron resolution
-│   │   │   ├── post.ts             # Automated custom post generation
-│   │   │   ├── redis.ts            # High-level Redis query wrapper
-│   │   │   ├── story-init.ts       # Initial story campaign seed configuration
-│   │   │   └── xp.ts               # XP calculations, streaks, and badge awards
-│   │   └── index.ts                # Server entry point and composition
-│   └── shared/                     # Cross-layer types and constants
-│       ├── constants.ts            # Milestones, badge data, keys, and values
-│       └── types.ts                # Types for User, Chapter, Clue, and Theories
-├── tools/                          # TSC build compiler profiles
-├── devvit.json                     # App entrypoints, triggers, menus, and dev settings
-├── package.json                    # Dependencies and package configuration
-├── tsconfig.json                   # Base TypeScript compiler settings
-└── vite.config.ts                  # Client compilation bundler settings
-
-
 ## ⚙️ Tech Stack
 
 *   **Platform**: [Reddit Devvit v0.13.7](https://developers.reddit.com/) (Developer Platform)
