@@ -111,41 +111,6 @@ Rookie (0 XP) ➡️ Investigator (101 XP) ➡️ Detective (501 XP) ➡️ Sr. 
 *   🔥 **Consistent**: Submit theories consecutively to maintain a 30-day streak.
 *   🌟 **Influencer**: Amass 500 total votes on your theories.
 *   🧩 **Story Weaver**: Guide the campaign by getting 10 of your theories canonized.
-
----
-
-## 🏗️ Technical Architecture
-
-Mystery Agency separates interactive graphics from business logic. It consists of a Phaser 4 client operating inside an iframe, communicating with a Hono backend server backed by Reddit's key-value Redis store.
-
-```mermaid
-flowchart TD
-    subgraph Client ["Client Interface (Phaser 4 Webview)"]
-        SF[splash.html - Feed Inline Widget] -->|Taps Start Investigation| EX[Request Expanded Mode]
-        EX --> GM[game.html - Phaser Canvas]
-        GM --> SC[Scenes: Menu, Clues, Theories, Leaderboards, Profiles, Admin]
-        SC --> API[api.ts - Typed HttpClient]
-    end
-
-    subgraph Backend ["Backend Runtime (Hono Serverless)"]
-        API -->|REST over Fetch| RT[Hono Router]
-        RT --> R_USR["/api/profile"]
-        RT --> R_THE["/api/theories"]
-        RT --> R_ADM["/api/admin"]
-        
-        R_USR --> SVC_XP[XP & Badge Engine]
-        R_THE --> SVC_PH[Phase Scheduler - Lazy Cron]
-        R_ADM --> SVC_PH
-        
-        SVC_XP --> REDIS[(Devvit-Managed Redis)]
-        SVC_PH --> REDIS
-    end
-
-    subgraph Reddit ["Reddit Devvit Platform Integration"]
-        REDIS --> DEV[Devvit Runtime Context]
-        DEV -->|Validate Mod / Fetch User| R_API[Reddit REST APIs]
-    end
-
 ### Lazy Cron Scheduling
 Because serverless container runtimes do not support active background processes, Mystery Agency implements **lazy cron execution**. Every API read request initiates a phase-evaluation step (`resolvePhase`). If the current time exceeds the stored `ends_at` timestamp, the backend transparently triggers phase transitions, awards canon, writes changes to Redis, and advances the active chapter before returning the refreshed response.
 
@@ -349,8 +314,7 @@ All requests must be prefixed with `/api`. Since identity is derived from the De
         "title": "The Midnight Heist",
         "content": "The Aurelia Diamond vanished...",
         "clues": [
-          { "id": "clue1", "description": "Camera 3 catches a figure...", "type": "evidence" }
-        ],
+          { "id": "clue1", "description": "Camera 3 catches a figure...", "type": "evidence" }]  
         "canon_theory": null,
         "theory_type": "suspect",
         "created_at": 1721116800000
